@@ -1,0 +1,75 @@
+@php
+    use App\Support\Markup;
+    $monthNames = fn (int $month) => \Illuminate\Support\Carbon::create($year, $month, 1)->format('F');
+@endphp
+@extends('layouts.site', [
+    'title' => "Seen / read / heard {$year}",
+    'description' => "Everything seen, read and heard in {$year}, month by month.",
+])
+
+@section('content')
+<article class="post">
+    <time datetime="{{ $stamp->toDateString() }}" class="article_time">{{ $stamp->format('F j, Y') }}</time>
+    <h1 class="article_title"><a href="{{ route('years.show', $year) }}">Seen / read / heard {{ $year }}</a></h1>
+
+    {!! Markup::block($page->intro) !!}
+
+    @if ($months->isNotEmpty())
+        <p class="month_index">
+            @foreach ($months->keys()->sort() as $month)
+                — <a href="#{{ strtolower($monthNames($month)) }}-{{ $year }}">{{ $monthNames($month) }}</a>@unless ($loop->last)<br>@endunless
+            @endforeach
+        </p>
+    @endif
+
+    <p class="legend">
+        — All caps, bold: <strong>MOVIE</strong><br>
+        — All caps, bold, asterisk: <strong>SHORT*</strong> or <strong>ONLINE VIDEO*</strong> or <strong>TV*</strong><br>
+        — All caps, Italics: <em>ART / LIVE EVENT / THEATRE</em><br>
+        — Italics, bold: <strong><em>Book</em></strong> or <strong><em>Short Story</em></strong><br>
+        — Quotation marks: “Audio”<br>
+        — Italics: <em>Article</em>@if ($page->legend_link) <a href="{{ $page->legend_link }}">^^</a>@endif
+    </p>
+
+    @auth
+        <p class="admin_links"><a href="{{ route('year-pages.edit', $year) }}">Edit the top and bottom of {{ $year }}</a></p>
+    @endauth
+
+    @forelse ($months as $month => $blocks)
+        <hr>
+        <h1 id="{{ strtolower($monthNames($month)) }}-{{ $year }}">{{ $monthNames($month) }} {{ $year }} <a class="head_anchor" href="#{{ strtolower($monthNames($month)) }}-{{ $year }}">#</a></h1>
+
+        @foreach ($blocks as $block)
+            @if (is_array($block))
+                <ul>
+                    @foreach ($block as $entry)
+                        @include('years._entry', ['entry' => $entry])
+                    @endforeach
+                </ul>
+            @else
+                <div class="interlude" id="entry-{{ $block->id }}">
+                    {!! Markup::block($block->body) !!}
+                    @auth<a class="edit_link" href="{{ route('entries.edit', $block) }}">edit</a>@endauth
+                </div>
+            @endif
+        @endforeach
+    @empty
+        <hr>
+        <p>Nothing yet.</p>
+    @endforelse
+
+    {!! Markup::block($page->outro) !!}
+</article>
+@endsection
+
+@section('after')
+    @if ($previousYear)
+        <section id="readnext">
+            <a href="{{ route('years.show', $previousYear) }}">
+                <h4 class="readnext_header">Now read this</h4>
+                <h3 class="readnext_title">Seen / read / heard {{ $previousYear }}</h3>
+                <p class="readnext_content">Everything seen, read and heard in {{ $previousYear }}, month by month. <span class="continue_btn">Continue&nbsp;&rarr;</span></p>
+            </a>
+        </section>
+    @endif
+@endsection

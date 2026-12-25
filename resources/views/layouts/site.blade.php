@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} &bull; {{ config('site.name') }}</title>
+    <meta name="description" content="{{ $description ?? config('site.tagline') }}">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:site_name" content="{{ config('site.name') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="/avatar.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=alegreya-sans:700,800,900|figtree:400,400i,600,700,700i&display=swap">
+    <link rel="stylesheet" href="/css/site.css?v={{ filemtime(public_path('css/site.css')) }}">
+</head>
+<body class="{{ $bodyClass ?? '' }}">
+<nav id="overlord">
+    <a id="lockup" href="{{ route('home') }}">
+        <img src="/avatar.png" alt="" width="28" height="28">
+        <span>{{ config('site.name') }}</span>
+    </a>
+    @auth
+        <div id="admin_nav">
+            <a href="{{ route('entries.create') }}">Add</a>
+            <form method="post" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit">Sign out</button>
+            </form>
+        </div>
+    @endauth
+</nav>
+
+@if (session('status'))
+    <p class="flash" role="status">{{ session('status') }}</p>
+@endif
+
+<section id="container">
+    @yield('content')
+</section>
+
+@yield('after')
+
+<footer id="blog_foot">
+    <nav class="archive" aria-label="Archive">
+        <ul>
+            @foreach ($years ?? [] as $archiveYear)
+                <li><a href="{{ route('years.show', $archiveYear) }}">{{ $archiveYear }}</a></li>
+            @endforeach
+        </ul>
+        @if (! empty($posts) && count($posts))
+            <ul>
+                @foreach ($posts as $archivePost)
+                    <li><a href="{{ route('posts.show', $archivePost) }}">{{ $archivePost->title }}</a></li>
+                @endforeach
+            </ul>
+        @endif
+    </nav>
+    <a class="foot_lockup" href="{{ route('home') }}">
+        <img src="/avatar.png" alt="" width="40" height="40">
+        <span>{{ config('site.name') }}</span>
+    </a>
+</footer>
+
+@auth
+    @unless (request()->routeIs('entries.*'))
+        <a class="add_button" href="{{ route('entries.create') }}" aria-label="Add an entry">+</a>
+    @endunless
+@endauth
+</body>
+</html>
