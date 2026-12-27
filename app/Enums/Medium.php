@@ -79,6 +79,24 @@ enum Medium: string
     }
 
     /**
+     * The filters on the search page, one per line of the legend. Lines set as plain text
+     * ("Other") appear only when no filter is chosen.
+     *
+     * @return array<string, array{label: string, mediums: list<self>}>
+     */
+    public static function filters(): array
+    {
+        return [
+            'movies' => ['label' => 'Movies', 'mediums' => [self::Movie]],
+            'tv' => ['label' => 'TV, shorts & video', 'mediums' => [self::Tv, self::Short, self::OnlineVideo]],
+            'art' => ['label' => 'Art, events & theatre', 'mediums' => [self::Art, self::LiveEvent, self::Theatre]],
+            'books' => ['label' => 'Books', 'mediums' => [self::Book, self::ShortStory]],
+            'audio' => ['label' => 'Audio', 'mediums' => [self::Audio]],
+            'articles' => ['label' => 'Articles', 'mediums' => [self::Article]],
+        ];
+    }
+
+    /**
      * The mediums offered on the add form, in the order they appear.
      *
      * @return list<self>

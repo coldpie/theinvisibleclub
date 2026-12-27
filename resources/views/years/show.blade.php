@@ -23,12 +23,12 @@
     @endif
 
     <p class="legend">
-        — All caps, bold: <strong>MOVIE</strong><br>
-        — All caps, bold, asterisk: <strong>SHORT*</strong> or <strong>ONLINE VIDEO*</strong> or <strong>TV*</strong><br>
-        — All caps, Italics: <em>ART / LIVE EVENT / THEATRE</em><br>
-        — Italics, bold: <strong><em>Book</em></strong> or <strong><em>Short Story</em></strong><br>
-        — Quotation marks: “Audio”<br>
-        — Italics: <em>Article</em>@if ($page->legend_link) <a href="{{ $page->legend_link }}">^^</a>@endif
+        — All caps, bold: <a class="legend_link" href="{{ route('search', ['type' => 'movies']) }}"><strong>MOVIE</strong></a><br>
+        — All caps, bold, asterisk: <a class="legend_link" href="{{ route('search', ['type' => 'tv']) }}"><strong>SHORT*</strong> or <strong>ONLINE VIDEO*</strong> or <strong>TV*</strong></a><br>
+        — All caps, Italics: <a class="legend_link" href="{{ route('search', ['type' => 'art']) }}"><em>ART / LIVE EVENT / THEATRE</em></a><br>
+        — Italics, bold: <a class="legend_link" href="{{ route('search', ['type' => 'books']) }}"><strong><em>Book</em></strong> or <strong><em>Short Story</em></strong></a><br>
+        — Quotation marks: <a class="legend_link" href="{{ route('search', ['type' => 'audio']) }}">“Audio”</a><br>
+        — Italics: <a class="legend_link" href="{{ route('search', ['type' => 'articles']) }}"><em>Article</em></a>@if ($page->legend_link) <a href="{{ $page->legend_link }}">^^</a>@endif
     </p>
 
     @auth

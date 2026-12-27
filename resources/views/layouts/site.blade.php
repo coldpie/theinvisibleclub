@@ -20,15 +20,16 @@
         <img src="/avatar.png" alt="" width="28" height="28">
         <span>{{ config('site.name') }}</span>
     </a>
-    @auth
-        <div id="admin_nav">
+    <div id="site_nav">
+        <a href="{{ route('search') }}">Search</a>
+        @auth
             <a href="{{ route('entries.create') }}">Add</a>
             <form method="post" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit">Sign out</button>
             </form>
-        </div>
-    @endauth
+        @endauth
+    </div>
 </nav>
 
 @if (session('status'))

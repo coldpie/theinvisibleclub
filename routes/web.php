@@ -5,11 +5,13 @@ use App\Http\Controllers\Admin\YearPageController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\YearController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [YearController::class, 'latest'])->name('home');
 Route::get('/{year}', [YearController::class, 'show'])->whereNumber('year')->name('years.show');
+Route::get('/search', SearchController::class)->name('search');
 Route::get('/media/{path}', MediaController::class)->where('path', '.+')->name('media');
 
 Route::permanentRedirect('/seen-read-heard', '/2023');
