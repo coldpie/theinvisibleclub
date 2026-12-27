@@ -68,7 +68,7 @@ class ImportSvbtle extends Command
             }
 
             foreach ($posts as $post) {
-                Post::create([...$post, 'source' => self::SOURCE]);
+                Post::create([...$post, 'year' => (int) substr($post['slug'], -4), 'source' => self::SOURCE]);
             }
         });
 

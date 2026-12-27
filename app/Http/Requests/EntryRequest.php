@@ -31,6 +31,7 @@ class EntryRequest extends FormRequest
             'note' => ['nullable', 'string', 'max:2000'],
             'emoji' => ['nullable', 'string', 'max:16'],
             'abandoned' => ['boolean'],
+            'starred' => ['boolean'],
             'quote' => ['nullable', 'string', 'max:20000'],
             'thought' => ['nullable', 'string', 'max:20000'],
             'body' => ['nullable', 'string', 'max:20000'],

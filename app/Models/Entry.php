@@ -20,7 +20,7 @@ use Illuminate\Support\HtmlString;
  * @property Medium $medium
  * @property Carbon|null $started_on Shown after the title as "( < DD/MM)".
  */
-#[Fillable(['date', 'date_is_approximate', 'position', 'medium', 'title', 'url', 'abandoned', 'author', 'note', 'started_on', 'emoji', 'quote', 'thought', 'body', 'source'])]
+#[Fillable(['date', 'date_is_approximate', 'position', 'medium', 'title', 'url', 'abandoned', 'starred', 'author', 'note', 'started_on', 'emoji', 'quote', 'thought', 'body', 'source'])]
 class Entry extends Model
 {
     /** @use HasFactory<EntryFactory> */
@@ -33,6 +33,7 @@ class Entry extends Model
             'started_on' => 'date',
             'date_is_approximate' => 'boolean',
             'abandoned' => 'boolean',
+            'starred' => 'boolean',
             'medium' => Medium::class,
         ];
     }

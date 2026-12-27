@@ -419,3 +419,40 @@ article.post a.date_link:hover { border-bottom-color: var(--accent); }
 article.post a.legend_link { border-bottom-color: transparent; color: inherit; }
 article.post a.legend_link:hover { border-bottom-color: var(--accent); }
 .visually_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Stars and posts, signed in only. */
+article.post button.star_button {
+    font: inherit;
+    font-size: 17px;
+    line-height: 1;
+    margin-left: 8px;
+    padding: 2px;
+    background: none;
+    border: 0;
+    color: #c9c9c9;
+    cursor: pointer;
+}
+article.post button.star_button[aria-pressed=true] { color: #f2a900; }
+article.post button.star_button:hover { color: var(--accent); }
+.small_button {
+    display: inline-block;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    background: #eef2ff;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+}
+.image_button { margin-top: 10px; }
+form.stack textarea.post_body { min-height: 420px; font-size: 16px; }
+.best_of_years form { display: inline; margin-left: 8px; }
+.draft_tag { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #b26b00; background: #fff3d6; border-radius: 4px; padding: 2px 6px; }
+article.post .hint { color: #999; font-size: 14px; }
+
+@media (max-width: 480px) {
+    body.signed_in #lockup span { display: none; }
+    #site_nav { gap: 12px; }
+}

@@ -14,6 +14,10 @@
 
     {!! Markup::block($page->intro) !!}
 
+    @if ($bestOf && ! str_contains((string) $page->intro, '/'.$bestOf->slug))
+        <p><em>Or read <a href="{{ route('posts.show', $bestOf) }}">the best things of {{ $year }}</a></em></p>
+    @endif
+
     @if ($months->isNotEmpty())
         <p class="month_index">
             @foreach ($months->keys()->sort() as $month)
@@ -32,7 +36,10 @@
     </p>
 
     @auth
-        <p class="admin_links"><a href="{{ route('year-pages.edit', $year) }}">Edit the top and bottom of {{ $year }}</a></p>
+        <p class="admin_links">
+            <a href="{{ route('year-pages.edit', $year) }}">Edit the top and bottom of {{ $year }}</a>
+            · <a href="{{ route('posts.index') }}">Best of and other posts</a>
+        </p>
     @endauth
 
     @forelse ($months as $month => $blocks)

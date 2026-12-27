@@ -129,6 +129,12 @@
                     Gave up on it (strike it through)
                 </label>
 
+                <label class="check" data-for="entry">
+                    <input type="hidden" name="starred" value="0">
+                    <input type="checkbox" name="starred" value="1" @checked(old('starred', $entry->starred))>
+                    Star it for the year’s best of
+                </label>
+
                 <div data-for="entry">
                     <label for="entry_image">Image under the entry <span class="hint">optional</span></label>
                     <input type="file" id="entry_image" name="image" accept="image/*">

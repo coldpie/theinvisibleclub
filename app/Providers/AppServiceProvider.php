@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with([
                 'years' => $data['years'] ?? YearPage::orderByDesc('year')->pluck('year'),
-                'posts' => $data['posts'] ?? Post::orderByDesc('published_on')->get(),
+                'posts' => $data['posts'] ?? Post::published()->orderByDesc('published_on')->get(),
             ]);
         });
     }

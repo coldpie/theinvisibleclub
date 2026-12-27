@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=alegreya-sans:700,800,900|figtree:400,400i,600,700,700i&display=swap">
     <link rel="stylesheet" href="/css/site.css?v={{ filemtime(public_path('css/site.css')) }}">
 </head>
-<body class="{{ $bodyClass ?? '' }}">
+<body class="{{ $bodyClass ?? '' }} @auth signed_in @endauth">
 <nav id="overlord">
     <a id="lockup" href="{{ route('home') }}">
         <img src="/avatar.png" alt="" width="28" height="28">
@@ -24,6 +24,7 @@
         <a href="{{ route('search') }}">Search</a>
         @auth
             <a href="{{ route('entries.create') }}">Add</a>
+            <a href="{{ route('posts.index') }}">Posts</a>
             <form method="post" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit">Sign out</button>

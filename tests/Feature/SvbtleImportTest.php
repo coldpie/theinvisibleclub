@@ -80,6 +80,7 @@ class SvbtleImportTest extends TestCase
             ->assertSee('<strong><a href="https://www.theguardian.com/tv-and-radio/2023/oct/29/time-series-two-review-bbc-jodie-whittaker-shines-a-light-on-the-idiocy-behind-our-legal-system">TIME</a>*</strong> ( &lt; 06/11)', false)
             ->assertSee('02/02 — <strong><em>Nightcrawling</em></strong> by Leila Mottley ( &lt; 22/01)', false)
             ->assertSee('( &lt; 06/01) — <del><strong>THE RIG*</strong></del>', false)
+            ->assertSee('<iframe style="border-radius:12px;" src="https://open.spotify.com/embed/playlist/', false)
             ->assertSeeInOrder(['December 2023', 'SALTBURN', 'ANATOMY OF A FALL', 'November 2023', 'January 2023', 'GLASS ONION']);
     }
 

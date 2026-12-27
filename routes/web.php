@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\EntryController;
+use App\Http\Controllers\Admin\ImageController;
+use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\YearPageController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MediaController;
@@ -30,6 +32,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/entries/{entry}/edit', [EntryController::class, 'edit'])->name('entries.edit');
     Route::put('/entries/{entry}', [EntryController::class, 'update'])->name('entries.update');
     Route::delete('/entries/{entry}', [EntryController::class, 'destroy'])->name('entries.destroy');
+    Route::post('/entries/{entry}/star', [EntryController::class, 'star'])->name('entries.star');
+
+    Route::get('/posts', [AdminPostController::class, 'index'])->name('posts.index');
+    Route::get('/posts/create', [AdminPostController::class, 'create'])->name('posts.create');
+    Route::post('/posts', [AdminPostController::class, 'store'])->name('posts.store');
+    Route::post('/posts/best-of/{year}', [AdminPostController::class, 'draftBestOf'])->whereNumber('year')->name('posts.best-of');
+    Route::get('/posts/{post}/edit', [AdminPostController::class, 'edit'])->name('posts.edit');
+    Route::put('/posts/{post}', [AdminPostController::class, 'update'])->name('posts.update');
+    Route::delete('/posts/{post}', [AdminPostController::class, 'destroy'])->name('posts.destroy');
+    Route::post('/images', [ImageController::class, 'store'])->name('images.store');
 
     Route::get('/{year}/edit', [YearPageController::class, 'edit'])->whereNumber('year')->name('year-pages.edit');
     Route::put('/{year}', [YearPageController::class, 'update'])->whereNumber('year')->name('year-pages.update');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Entry;
+use App\Models\Post;
 use App\Models\YearPage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -40,6 +41,7 @@ class YearController extends Controller
                 ->map(fn (Collection $monthEntries) => $this->blocks($monthEntries)),
             'stamp' => $year < today()->year ? Carbon::create($year, 12, 31) : ($entries->first()?->date ?? today()),
             'years' => $years,
+            'bestOf' => Post::published()->where('year', $year)->first(),
             'previousYear' => $years->first(fn (int $other) => $other < $year),
         ]);
     }

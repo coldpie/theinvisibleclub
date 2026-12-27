@@ -45,6 +45,14 @@ class EntryController extends Controller
         return redirect()->route('years.show', $entry->date->year)->with('status', 'Deleted.');
     }
 
+    /** Stars an entry for the year's best-of post, or takes the star away. */
+    public function star(Entry $entry): RedirectResponse
+    {
+        $entry->update(['starred' => ! $entry->starred]);
+
+        return redirect()->to(url()->previous(route('years.show', $entry->date->year)).'#entry-'.$entry->id);
+    }
+
     private function toPage(Entry $entry): RedirectResponse
     {
         return redirect()->to(route('years.show', $entry->date->year).'#entry-'.$entry->id);

@@ -46,6 +46,7 @@ class FileEntry
             'title' => $title !== '' ? $title : null,
             'url' => $fields['url'] ?? null,
             'abandoned' => (bool) ($fields['abandoned'] ?? false),
+            'starred' => (bool) ($fields['starred'] ?? $entry->starred),
             'author' => $fields['author'] ?? null,
             'note' => $fields['note'] ?? null,
             'started_on' => $fields['started_on'] ?? null,

@@ -10,7 +10,12 @@ use Illuminate\Support\Str;
  */
 class Markup
 {
-    private const OPTIONS = ['html_input' => 'allow', 'allow_unsafe_links' => false];
+    /** GitHub-flavoured Markdown escapes <iframe> by default, which would break the YouTube and Spotify embeds. */
+    private const OPTIONS = [
+        'html_input' => 'allow',
+        'allow_unsafe_links' => false,
+        'disallowed_raw_html' => ['disallowed_tags' => []],
+    ];
 
     public static function block(?string $markdown): string
     {
