@@ -10,8 +10,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="/avatar.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=alegreya-sans:700,800,900|figtree:400,400i,600,700,700i&display=swap">
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=supreme@400,401,500,501,700,701,800,801&display=swap">
     <link rel="stylesheet" href="/css/site.css?v={{ filemtime(public_path('css/site.css')) }}">
 </head>
 <body class="{{ $bodyClass ?? '' }}">

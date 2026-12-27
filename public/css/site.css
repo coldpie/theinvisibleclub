@@ -1,13 +1,13 @@
-/* The look of a Svbtle blog post, rebuilt with open fonts:
-   Figtree stands in for Proxima Nova and Alegreya Sans for Freight Sans. */
+/* The look of a Svbtle blog post, set entirely in Supreme (Fontshare).
+   Supreme ships 400, 500, 700 and 800 with true italics, so use only those weights. */
 
 :root {
     --accent: #4872f8;
     --text: #4d4d4d;
     --strong: #333;
     --rule: #e1e1e1;
-    --body-font: 'Figtree', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    --display-font: 'Alegreya Sans', 'Figtree', Helvetica, sans-serif;
+    --body-font: 'Supreme', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --display-font: 'Supreme', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -39,7 +39,7 @@ nav#overlord {
     gap: 9px;
     text-decoration: none;
     font-family: var(--display-font);
-    font-weight: 900;
+    font-weight: 800;
     text-transform: uppercase;
     color: var(--accent);
     font-size: 18px;
