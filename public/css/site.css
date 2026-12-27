@@ -471,3 +471,17 @@ footer#blog_foot .sign_out button:hover { color: var(--accent); }
     #site_nav .nav_search span, #site_nav .nav_add { display: none; }
     article.post h1.article_title { font-size: 34px; line-height: 1.05; }
 }
+
+article.post button.finish_button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: 10px;
+    padding: 3px 10px;
+    color: var(--accent);
+    background: #eef2ff;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    vertical-align: 1px;
+}

@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/entries/{entry}', [EntryController::class, 'update'])->name('entries.update');
     Route::delete('/entries/{entry}', [EntryController::class, 'destroy'])->name('entries.destroy');
     Route::post('/entries/{entry}/star', [EntryController::class, 'star'])->name('entries.star');
+    Route::post('/entries/{entry}/finish', [EntryController::class, 'finish'])->name('entries.finish');
 
     Route::get('/posts', [AdminPostController::class, 'index'])->name('posts.index');
     Route::get('/posts/create', [AdminPostController::class, 'create'])->name('posts.create');

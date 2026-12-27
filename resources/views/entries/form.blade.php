@@ -4,7 +4,8 @@
     $medium = old('medium', $entry->medium?->value ?? Medium::Movie->value);
     $date = old('date', $entry->date?->format('Y-m-d'));
     $startedOn = old('started_on', $entry->started_on?->format('Y-m-d'));
-    $showMore = $editing || $errors->hasAny(['date', 'started_on', 'author', 'note', 'emoji', 'image']);
+    $status = old('status', $editing && $entry->date === null ? 'started' : 'finished');
+    $showMore = $editing || old('status') === 'started' || $errors->hasAny(['date', 'started_on', 'author', 'note', 'emoji', 'image']);
     $mediums = collect(Medium::cases())->mapWithKeys(fn (Medium $m) => [$m->value => [
         'caps' => $m->usesCapitals(),
         'bold' => $m->isBold(),
@@ -34,6 +35,18 @@
             @endforeach
         </fieldset>
         @error('medium')<p class="field_error">{{ $message }}</p>@enderror
+
+        <fieldset class="medium_choices" data-for="entry">
+            <legend class="visually_hidden">Finished it, or just started?</legend>
+            <label class="chip">
+                <input type="radio" name="status" value="finished" @checked($status === 'finished')>
+                <span>Finished it</span>
+            </label>
+            <label class="chip">
+                <input type="radio" name="status" value="started" @checked($status === 'started')>
+                <span>Just started</span>
+            </label>
+        </fieldset>
 
         <div data-for="entry">
             <label for="title">Title</label>
@@ -81,8 +94,8 @@
             <summary>Date and details</summary>
             <div class="stack_inner">
                 <div class="row">
-                    <div>
-                        <label for="date">Date</label>
+                    <div data-status="finished">
+                        <label for="date">Finished</label>
                         <input type="date" id="date" name="date" value="{{ $date }}" required>
                         @error('date')<p class="field_error">{{ $message }}</p>@enderror
                     </div>
@@ -93,7 +106,7 @@
                     </div>
                 </div>
 
-                <label class="check" data-for="entry">
+                <label class="check" data-for="entry" data-status="finished">
                     <input type="hidden" name="date_is_approximate" value="0">
                     <input type="checkbox" name="date_is_approximate" value="1" @checked(old('date_is_approximate', $entry->date_is_approximate))>
                     Finished some time before this date
@@ -148,6 +161,16 @@
         </div>
     </form>
 
+    @if (! $editing && $onTheGo->isNotEmpty())
+        <hr>
+        <h1 id="on-the-go">On the go</h1>
+        <ul>
+            @foreach ($onTheGo as $goingEntry)
+                @include('years._entry', ['entry' => $goingEntry])
+            @endforeach
+        </ul>
+    @endif
+
     @if ($editing)
         <form method="post" action="{{ route('entries.destroy', $entry) }}" onsubmit="return confirm('Delete this entry?')">
             @csrf
@@ -175,8 +198,12 @@
         const style = mediums[medium];
         const isInterlude = medium === 'interlude';
 
-        form.querySelectorAll('[data-for]').forEach((element) => {
-            const show = element.dataset.for === (isInterlude ? 'interlude' : 'entry');
+        const status = isInterlude ? 'finished' : (form.querySelector('input[name=status]:checked')?.value ?? 'finished');
+        const onTheGo = status === 'started';
+
+        form.querySelectorAll('[data-for], [data-status]').forEach((element) => {
+            const show = (! element.dataset.for || element.dataset.for === (isInterlude ? 'interlude' : 'entry'))
+                && (! element.dataset.status || element.dataset.status === status);
             element.hidden = ! show;
             element.querySelectorAll('input, textarea').forEach((input) => input.disabled = ! show);
         });
@@ -198,12 +225,26 @@
         const trailing = [
             field('author').value.trim() ? 'by ' + escape(field('author').value.trim()) : '',
             escape(field('note').value.trim()),
-            field('started_on').value ? '( &lt; ' + dayMonth(field('started_on').value) + ')' : '',
+            field('started_on').value && ! onTheGo ? '( &lt; ' + dayMonth(field('started_on').value) + ')' : '',
             escape(field('emoji').value.trim()),
         ].filter(Boolean).join(' ');
 
-        preview.innerHTML = (approximate ? `( &lt; ${dayMonth(date)})` : dayMonth(date)) + ' — ' + html + (trailing ? ' ' + trailing : '');
+        const label = onTheGo
+            ? 'since ' + dayMonth(field('started_on').value)
+            : (approximate ? `( &lt; ${dayMonth(date)})` : dayMonth(date));
+        preview.innerHTML = label + ' — ' + html + (trailing ? ' ' + trailing : '');
     }
+
+    const today = @json(today()->format('Y-m-d'));
+
+    form.querySelectorAll('input[name=status]').forEach((radio) => radio.addEventListener('change', () => {
+        if (radio.value === 'started') {
+            if (! field('started_on').value) field('started_on').value = today;
+            form.querySelector('details.more').open = true;
+        } else if (! field('date').value) {
+            field('date').value = today;
+        }
+    }));
 
     form.querySelectorAll('input[name=emoji_choice]').forEach((radio) => radio.addEventListener('change', () => {
         field('emoji').value = radio.value;

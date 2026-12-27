@@ -7,6 +7,7 @@ use App\Enums\Medium;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EntryRequest;
 use App\Models\Entry;
+use App\Models\YearPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -16,6 +17,7 @@ class EntryController extends Controller
     {
         return view('entries.form', [
             'entry' => new Entry(['date' => today(), 'medium' => Medium::Movie]),
+            'onTheGo' => Entry::onTheGo()->get(),
         ]);
     }
 
@@ -42,7 +44,18 @@ class EntryController extends Controller
     {
         $entry->delete();
 
-        return redirect()->route('years.show', $entry->date->year)->with('status', 'Deleted.');
+        return redirect()->route('years.show', $entry->date?->year ?? today()->year)->with('status', 'Deleted.');
+    }
+
+    /** Finishes an entry that was on the go, today, at the top of today's lines. */
+    public function finish(Entry $entry): RedirectResponse
+    {
+        abort_unless($entry->isOnTheGo(), 404);
+
+        $entry->update(['date' => today(), 'position' => Entry::nextPosition()]);
+        YearPage::firstOrCreate(['year' => $entry->date->year]);
+
+        return $this->toPage($entry)->with('status', 'Finished.');
     }
 
     /** Stars an entry for the year's best-of post, or takes the star away. */
@@ -50,11 +63,11 @@ class EntryController extends Controller
     {
         $entry->update(['starred' => ! $entry->starred]);
 
-        return redirect()->to(url()->previous(route('years.show', $entry->date->year)).'#entry-'.$entry->id);
+        return redirect()->to(url()->previous(route('years.show', $entry->date?->year ?? today()->year)).'#entry-'.$entry->id);
     }
 
     private function toPage(Entry $entry): RedirectResponse
     {
-        return redirect()->to(route('years.show', $entry->date->year).'#entry-'.$entry->id);
+        return redirect()->to(route('years.show', $entry->date?->year ?? today()->year).'#entry-'.$entry->id);
     }
 }

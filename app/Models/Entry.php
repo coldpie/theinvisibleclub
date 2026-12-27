@@ -15,9 +15,9 @@ use Illuminate\Support\HtmlString;
 /**
  * One line on a year page ("DD/MM — TITLE"), or an interlude such as an image between lines.
  *
- * @property Carbon $date
  * @property bool $date_is_approximate The date is "finished by", shown as "( < DD/MM)".
  * @property Medium $medium
+ * @property Carbon|null $date When it was finished; null while it is still on the go.
  * @property Carbon|null $started_on Shown after the title as "( < DD/MM)".
  */
 #[Fillable(['date', 'date_is_approximate', 'position', 'medium', 'title', 'url', 'abandoned', 'starred', 'author', 'note', 'started_on', 'emoji', 'quote', 'thought', 'body', 'source'])]
@@ -60,8 +60,29 @@ class Entry extends Model
     }
 
     /** "30/12", or "( < 12/12)" when only the latest possible date is known. */
+    /** Started and not finished yet. */
+    public function isOnTheGo(): bool
+    {
+        return $this->date === null && ! $this->isInterlude();
+    }
+
+    public function scopeOnTheGo(Builder $query): void
+    {
+        $query->whereNull('date')->where('medium', '!=', Medium::Interlude)->orderByDesc('started_on')->orderByDesc('position');
+    }
+
+    public function scopeFinished(Builder $query): void
+    {
+        $query->whereNotNull('date');
+    }
+
+    /** "30/12", "( < 12/12)" when only the latest possible date is known, or "since 03/01" while on the go. */
     public function dateLabel(): string
     {
+        if ($this->date === null) {
+            return $this->started_on ? 'since '.$this->started_on->format('d/m') : 'on the go';
+        }
+
         return $this->date_is_approximate
             ? '( < '.$this->date->format('d/m').')'
             : $this->date->format('d/m');
@@ -120,7 +141,7 @@ class Entry extends Model
         $parts = array_filter([
             filled($this->author) ? 'by '.e($this->author) : null,
             $note,
-            $this->started_on ? '( &lt; '.$this->started_on->format('d/m').')' : null,
+            $this->started_on && $this->date && $this->started_on->lt($this->date) ? '( &lt; '.$this->started_on->format('d/m').')' : null,
             filled($this->emoji) ? e($this->emoji) : null,
         ], fn (?string $part) => filled($part));
 

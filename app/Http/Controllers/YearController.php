@@ -11,22 +11,31 @@ use Illuminate\View\View;
 
 class YearController extends Controller
 {
-    /** The newest year that has entries. */
     public function latest(): View
     {
-        $latest = Entry::max('date');
-
-        return $this->page($latest ? Carbon::parse($latest)->year : today()->year);
+        return $this->page($this->newestYear());
     }
 
     public function show(int $year): View
     {
         abort_unless(
-            auth()->check() || Entry::inYear($year)->exists() || YearPage::whereKey($year)->exists(),
+            auth()->check() || Entry::inYear($year)->exists() || YearPage::whereKey($year)->exists() || $year === $this->newestYear(),
             404,
         );
 
         return $this->page($year);
+    }
+
+    /**
+     * The newest year with a finished entry, or this year while anything is on the go,
+     * since that is where it will be filed.
+     */
+    private function newestYear(): int
+    {
+        $latest = Entry::max('date');
+        $year = $latest ? Carbon::parse($latest)->year : today()->year;
+
+        return Entry::onTheGo()->exists() ? max($year, today()->year) : $year;
     }
 
     private function page(int $year): View
@@ -41,6 +50,7 @@ class YearController extends Controller
                 ->map(fn (Collection $monthEntries) => $this->blocks($monthEntries)),
             'stamp' => $year < today()->year ? Carbon::create($year, 12, 31) : ($entries->first()?->date ?? today()),
             'years' => $years,
+            'onTheGo' => $year === $this->newestYear() ? Entry::onTheGo()->get() : collect(),
             'bestOf' => Post::published()->where('year', $year)->first(),
             'previousYear' => $years->first(fn (int $other) => $other < $year),
         ]);

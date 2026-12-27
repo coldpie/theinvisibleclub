@@ -25,6 +25,7 @@ class SearchController extends Controller
         if ($words !== '' || $type) {
             $entries = Entry::query()
                 ->where('medium', '!=', Medium::Interlude)
+                ->finished()
                 ->when($type, fn (Builder $query) => $query->whereIn(
                     'medium',
                     array_map(fn (Medium $medium) => $medium->value, $filters[$type]['mediums']),

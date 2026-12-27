@@ -13,6 +13,9 @@ use Illuminate\Http\UploadedFile;
  * Files a new entry, or saves changes to one, applying the house style: capitals for the
  * mediums that use them and quotation marks around a quote.
  *
+ * An entry saved with status "started" has no date: it is on the go until it is finished,
+ * when it moves to the top of its finish date.
+ *
  * The add form uses it today; a future "add by email" handler should turn the message into
  * the same fields and call it with source "email".
  */
@@ -39,9 +42,15 @@ class FileEntry
             $quote = "“{$quote}”";
         }
 
+        $isOnTheGo = ($fields['status'] ?? 'finished') === 'started' && $medium !== Medium::Interlude;
+
+        if ($entry->exists && $entry->date === null && ! $isOnTheGo) {
+            $entry->position = Entry::nextPosition();
+        }
+
         $entry->fill([
-            'date' => $fields['date'],
-            'date_is_approximate' => (bool) ($fields['date_is_approximate'] ?? false),
+            'date' => $isOnTheGo ? null : $fields['date'],
+            'date_is_approximate' => ! $isOnTheGo && (bool) ($fields['date_is_approximate'] ?? false),
             'medium' => $medium,
             'title' => $title !== '' ? $title : null,
             'url' => $fields['url'] ?? null,
@@ -62,7 +71,9 @@ class FileEntry
 
         $entry->save();
 
-        YearPage::firstOrCreate(['year' => $entry->date->year]);
+        if ($entry->date) {
+            YearPage::firstOrCreate(['year' => $entry->date->year]);
+        }
 
         return $entry;
     }

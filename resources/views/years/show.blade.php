@@ -42,6 +42,16 @@
         </p>
     @endauth
 
+    @if ($onTheGo->isNotEmpty())
+        <hr>
+        <h1 id="on-the-go">On the go <a class="head_anchor" href="#on-the-go">#</a></h1>
+        <ul>
+            @foreach ($onTheGo as $goingEntry)
+                @include('years._entry', ['entry' => $goingEntry])
+            @endforeach
+        </ul>
+    @endif
+
     @forelse ($months as $month => $blocks)
         <hr>
         <h1 id="{{ strtolower($monthNames($month)) }}-{{ $year }}">{{ $monthNames($month) }} {{ $year }} <a class="head_anchor" href="#{{ strtolower($monthNames($month)) }}-{{ $year }}">#</a></h1>
@@ -61,8 +71,10 @@
             @endif
         @endforeach
     @empty
-        <hr>
-        <p>Nothing yet.</p>
+        @if ($onTheGo->isEmpty())
+            <hr>
+            <p>Nothing yet.</p>
+        @endif
     @endforelse
 
     {!! Markup::block($page->outro) !!}
